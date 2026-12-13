@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zeixus RWA — Presentation Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --obsidian-deep: #070C17;
+    --obsidian: #0B1220;
+    --obsidian-card: #111C33;
+    --obsidian-border: #233454;
+
+    --canvas: #F8FAFC;
+    --surface: #FFFFFF;
+    --border-light: #DCE3EE;
+
+    --ink: #0F172A;
+    --ink-muted: #475569;
+    --ink-subtle: #64748B;
+
+    --gold: #D49B2A;
+    --gold-bright: #FBBF24;
+    --gold-soft: #FEF3C7;
+    --gold-ink: #92400E;
+
+    --emerald: #0E8A6D;
+    --emerald-bright: #34D399;
+    --emerald-soft: #ECFDF5;
+    --emerald-ink: #065F46;
+
+    --crimson: #B91C1C;
+    --crimson-soft: #FEF2F2;
+    --blue-accent: #1D4ED8;
+    --blue-soft: #EFF6FF;
+
+    --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'Courier New', monospace;
+
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-snap-type: y mandatory;
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: var(--obsidian-deep);
+  }
+
+  body { overflow-x: hidden; }
+
+  .progress-track {
+    position: fixed; top: 0; left: 0; right: 0; height: 4px;
+    background: rgba(15, 23, 42, 0.25); z-index: 100;
+  }
+  .progress-fill {
+    height: 100%; width: 16.66%;
+    background: linear-gradient(90deg, var(--gold), var(--emerald-bright));
+    transition: width 0.35s var(--ease-out-expo);
+  }
+
+  .nav-dots {
+    position: fixed; right: 18px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 12px; z-index: 90;
+  }
+  .nav-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    border: 2px solid var(--gold); background: rgba(11, 18, 32, 0.45);
+    cursor: pointer; position: relative; transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .nav-dot.active { background: var(--emerald-bright); border-color: var(--emerald-bright); transform: scale(1.25); }
+  .nav-dot::after {
+    content: attr(data-label); position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+    white-space: nowrap; background: var(--obsidian); color: #F8FAFC;
+    font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 6px;
+    border: 1px solid var(--obsidian-border); opacity: 0; pointer-events: none; transition: opacity 0.15s ease;
+  }
+  .nav-dot:hover::after { opacity: 1; }
+
+  .hud-bar {
+    position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(11, 18, 32, 0.92); backdrop-filter: blur(10px);
+    color: #F8FAFC; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px;
+    padding: 4px 11px; font-size: 11.5px; z-index: 95; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+  .hud-btn {
+    background: transparent; color: #E2E8F0; border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: background 0.15s ease, color 0.15s ease;
+  }
+  .hud-btn:hover { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+  .hud-btn.active { background: var(--gold); color: var(--obsidian); border-color: var(--gold); }
+  .hud-counter { font-family: var(--font-mono); font-size: 11.5px; color: var(--emerald-bright); padding: 0 6px; }
+
+  .notes-drawer {
+    position: fixed; bottom: 58px; left: 50%; transform: translateX(-50%) translateY(16px);
+    width: min(760px, 92vw); background: rgba(11, 18, 32, 0.96); color: #E2E8F0;
+    border: 1px solid var(--gold); border-radius: 12px; padding: 14px 18px; z-index: 98;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .notes-drawer.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  .notes-hdr {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+    font-size: 11px; font-weight: 700; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .notes-body { font-size: 13px; line-height: 1.5; color: #F1F5F9; }
+
+  .slide {
+    min-height: 100vh; width: 100vw; scroll-snap-align: start;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: clamp(16px, 2.3vh, 26px) clamp(24px, 4.5vw, 56px) clamp(54px, 7.2vh, 64px);
+    position: relative; overflow: hidden;
+  }
+  .slide--dark {
+    background:
+      radial-gradient(ellipse at 16% 18%, rgba(212, 155, 42, 0.22) 0%, transparent 48%),
+      radial-gradient(ellipse at 86% 85%, rgba(14, 138, 109, 0.28) 0%, transparent 52%),
+      linear-gradient(135deg, #070C17 0%, #0D172A 58%, #0A2229 100%);
+    color: #F8FAFC; border-top: 5px solid var(--gold);
+  }
+  .slide--light { background: var(--canvas); color: var(--ink); }
+  .slide--light::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+    background: linear-gradient(90deg, var(--obsidian), var(--gold), var(--emerald));
+  }
+
+  .slide-inner {
+    width: 100%; max-width: 1260px; margin: 0 auto; flex: 1;
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: clamp(8px, 1.5vh, 14px);
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.55s var(--ease-out-expo), transform 0.55s var(--ease-out-expo);
+  }
+  .slide.visible .reveal { opacity: 1; transform: translateY(0); }
+  .delay-1 { transition-delay: 0.06s; }
+  .delay-2 { transition-delay: 0.14s; }
+  .delay-3 { transition-delay: 0.22s; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .progress-fill { transition: none; }
+  }
+
+  .hdr {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    border-bottom: 2px solid var(--obsidian); padding-bottom: 8px;
+  }
+  .hdr h2 {
+    font-family: var(--font-display); font-size: clamp(20px, 2.25vw, 28px);
+    font-weight: 700; color: var(--obsidian); letter-spacing: -0.02em;
+  }
+  .tag { border-radius: 6px; padding: 4px 11px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; white-space: nowrap; }
+  .tag-gold { background: var(--gold-soft); border: 1px solid var(--gold); color: var(--gold-ink); }
+  .tag-em { background: var(--emerald-soft); border: 1px solid var(--emerald); color: var(--emerald-ink); }
+  .tag-blue { background: var(--blue-soft); border: 1px solid var(--blue-accent); color: #1E40AF; }
+
+  .slide-foot {
+    border-top: 1px solid var(--border-light); padding-top: 6px;
+    display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-subtle);
+  }
+  .slide--dark .slide-foot { border-top-color: rgba(255, 255, 255, 0.14); color: #94A3B8; }
+
+  /* SLIDE 1 */
+  .s1-top { display: flex; justify-content: space-between; align-items: center; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-bright); }
+  .s1-grid {
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(20px, 3vw, 40px);
+    align-items: center; margin: auto 0;
+  }
+  .s1-title {
+    font-family: var(--font-display); font-size: clamp(44px, 5vw, 66px);
+    font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; color: #FFFFFF; margin-bottom: 12px;
+  }
+  .s1-divider { width: 70px; height: 4px; background: var(--emerald-bright); border-radius: 2px; margin-bottom: 14px; }
+  .s1-sub { font-size: clamp(15px, 1.55vw, 19px); line-height: 1.45; color: #CBD5E1; margin-bottom: 16px; }
+  .s1-sub strong { color: #FFFFFF; }
+
+  .snap-list { display: flex; flex-direction: column; gap: 9px; }
+  .snap-row {
+    background: rgba(16, 27, 48, 0.9); border: 1px solid var(--obsidian-border); border-left: 4px solid var(--gold);
+    border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .snap-row.em { border-left-color: var(--emerald-bright); }
+  .snap-row strong { font-size: 13px; color: #FFFFFF; white-space: nowrap; }
+  .snap-row span { font-size: 12.5px; color: #CBD5E1; text-align: right; }
+
+  .kpi-bento { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .kpi-tile {
+    background: rgba(16, 27, 48, 0.88); border: 1px solid var(--obsidian-border);
+    border-radius: 12px; padding: 18px 16px; display: flex; flex-direction: column;
+    justify-content: space-between; min-height: 152px; transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .kpi-tile:hover { transform: translateY(-2px); border-color: var(--gold); }
+  .kpi-tile.gold-top { border-top: 3px solid var(--gold); }
+  .kpi-tile.em-top { border-top: 3px solid var(--emerald-bright); }
+  .kpi-lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #94A3B8; margin-bottom: 6px; }
+  .kpi-val { font-family: var(--font-display); font-size: clamp(24px, 2.5vw, 32px); font-weight: 700; line-height: 1.05; }
+  .gold-top .kpi-val { color: var(--gold-bright); }
+  .em-top .kpi-val { color: var(--emerald-bright); }
+  .kpi-desc { font-size: 12.5px; line-height: 1.4; color: #CBD5E1; margin-top: 10px; }
+
+  /* SLIDE 2 */
+  .s2-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 18px; align-items: stretch; flex: 1; }
+  .pain-stack { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .pain-card {
+    background: var(--surface); border: 1px solid var(--border-light); border-radius: 10px;
+    padding: 13px 16px; display: flex; flex-direction: column; gap: 5px; flex: 1; justify-content: center;
+  }
+  .pain-card.gold-l { border-left: 5px solid var(--gold); }
+  .pain-card.red-l { border-left: 5px solid var(--crimson); }
+  .pain-card.em-l { border-left: 5px solid var(--emerald); }
+  .pain-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .pain-top h3 { font-family: var(--font-display); font-size: 15.5px; color: var(--obsidian); }
+  .pain-stat { font-family: var(--font-display); font-size: 14.5px; font-weight: 700; }
+  .pain-card p { font-size: 12.8px; line-height: 1.4; color: #334155; }
+  .pain-gap { font-size: 12px !important; font-weight: 700; color: var(--obsidian) !important; margin-top: 2px; }
+
+  .chart-card {
+    background: var(--surface); border: 1px solid var(--border-light); border-radius: 12px;
+    padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .chart-card h3 { font-family: var(--font-display); font-size: 15.5px; color: var(--obsidian); }
+  .chart-sub { font-size: 12px; color: var(--ink-subtle); margin-top: 2px; }
+  .impact-box {
+    background: var(--obsidian); border-radius: 8px; padding: 11px 14px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .impact-hdr { font-size: 11px; font-weight: 700; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 0.05em; }
+  .impact-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  .impact-row span { color: #CBD5E1; }
+
+  /* SLIDE 3 */
+  .steps-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; align-items: stretch; flex: 1; }
+  .step-card {
+    background: var(--surface); border: 1px solid var(--border-light); border-radius: 10px;
+    padding: 14px 13px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .step-card > div:first-child { flex: 1; display: flex; flex-direction: column; }
+  .step-card.b-top { border-top: 4px solid var(--blue-accent); }
+  .step-card.g-top { border-top: 4px solid var(--gold); }
+  .step-card.e-top { border-top: 4px solid var(--emerald); }
+  .step-card.o-top { border-top: 4px solid var(--obsidian); }
+  .step-badge { align-self: flex-start; display: inline-block; background: #F1F5F9; border-radius: 5px; padding: 3px 8px; font-size: 10px; font-weight: 700; color: var(--obsidian); }
+  .step-card h3 { font-family: var(--font-display); font-size: 16px; color: var(--obsidian); margin: 10px 0; }
+  .kv-list { display: flex; flex-direction: column; justify-content: space-between; gap: 9px; flex: 1; }
+  .kv { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 7px; padding: 11px 11px; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .kv small { display: block; font-size: 10.5px; font-weight: 700; color: var(--obsidian); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kv p { font-size: 12.2px; line-height: 1.44; color: #334155; font-weight: 400; }
+  .step-foot { border-radius: 7px; padding: 8px 10px; font-size: 11.8px; line-height: 1.35; color: var(--obsidian); border: 1px solid; }
+  .b-top .step-foot { background: #EFF6FF; border-color: #DBEAFE; }
+  .g-top .step-foot { background: #FFFBEB; border-color: #FDE68A; }
+  .e-top .step-foot { background: #ECFDF5; border-color: #A7F3D0; }
+  .o-top .step-foot { background: #F1F5F9; border-color: #CBD5E1; }
+
+  .ledger-bar {
+    background: var(--obsidian); color: #F8FAFC; border-radius: 10px;
+    padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .ledger-item small { display: block; font-size: 10px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em; }
+  .ledger-item strong { font-family: var(--font-display); font-size: 14.5px; color: #FFFFFF; }
+  .ledger-arrow { color: var(--gold); font-size: 19px; font-weight: 700; }
+
+  /* SLIDE 4 */
+  .pipe-5 { display: grid; grid-template-columns: 1fr 20px 1fr 20px 1fr 20px 1fr 20px 1fr; align-items: center; gap: 4px; }
+  .pipe-node {
+    background: var(--surface); border: 1px solid var(--border-light); border-radius: 9px;
+    padding: 11px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 7px;
+  }
+  .pipe-node small { font-size: 9.8px; font-weight: 700; color: var(--ink-subtle); text-transform: uppercase; }
+  .pipe-node h4 { font-family: var(--font-display); font-size: 13.5px; color: var(--obsidian); margin: 2px 0; }
+  .pipe-node p { font-size: 11.4px; line-height: 1.32; color: #334155; }
+  .pipe-chip { background: var(--obsidian); color: #F8FAFC; font-size: 10px; font-weight: 700; text-align: center; padding: 4px 6px; border-radius: 5px; }
+  .pipe-arr { text-align: center; color: var(--gold); font-size: 17px; font-weight: 700; }
+
+  .s4-bot { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; flex: 1; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border-light); border-radius: 10px;
+    padding: 13px 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 9px;
+  }
+  .card-title { font-family: var(--font-display); font-size: 15px; color: var(--obsidian); border-bottom: 1px solid #E2E8F0; padding-bottom: 6px; }
+  .priv-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; }
+  .priv-box { border-radius: 8px; padding: 14px 13px; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; }
+  .priv-box.hidden { background: var(--crimson-soft); border: 1px solid #FECACA; }
+  .priv-box.public { background: var(--emerald-soft); border: 1px solid #A7F3D0; }
+  .priv-box h5 { font-size: 12.5px; margin-bottom: 2px; border-bottom: 1px solid rgba(0,0,0,0.08); padding-bottom: 5px; }
+  .priv-box ul { padding-left: 15px; font-size: 12.3px; line-height: 1.72; color: #1E293B; }
+  .guar-bar { background: var(--obsidian); color: var(--emerald-bright); font-size: 11.5px; font-weight: 700; text-align: center; padding: 7px 10px; border-radius: 6px; }
+
+  .row-stack { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; flex: 1; }
+  .pill-card {
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid var(--obsidian);
+    border-radius: 7px; padding: 8px 11px; font-size: 12px; line-height: 1.38; color: #334155;
+    flex: 1; display: flex; align-items: center;
+  }
+  .pill-card.em-b { border-left-color: var(--emerald); }
+  .pill-card.gold-b { border-left-color: var(--gold); }
+  .pill-card.blue-b { border-left-color: var(--blue-accent); }
+  .pill-card.red-b { background: var(--crimson-soft); border-color: #FECACA; border-left-color: var(--crimson); }
+
+  /* TABLES */
+  .data-tbl {
+    width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 10px;
+    overflow: hidden; border: 1px solid var(--border-light); font-size: 12.2px;
+  }
+  .data-tbl th { background: var(--obsidian); color: #FFFFFF; text-align: left; padding: 8px 11px; font-size: 11.5px; font-weight: 700; }
+  .data-tbl td { padding: 7.5px 11px; border-top: 1px solid #E2E8F0; color: #0F172A; }
+  .data-tbl tr:nth-child(even) td { background: #F8FAFC; }
+  .zeixus-col { background: var(--emerald-soft) !important; color: var(--emerald-ink) !important; font-weight: 700; }
+  .zeixus-th { background: var(--emerald) !important; color: #FFFFFF !important; }
+
+  @media screen and (max-width: 960px) {
+    .s1-grid, .s2-grid, .s4-bot { grid-template-columns: 1fr; }
+    .steps-4 { grid-template-columns: 1fr 1fr; }
+    .pipe-5 { grid-template-columns: 1fr; }
+    .pipe-arr { transform: rotate(90deg); }
+    .ledger-bar { flex-direction: column; align-items: flex-start; }
+  }
+  @media screen and (max-width: 768px) {
+    .nav-dots { display: none; }
+    .steps-4, .kpi-bento, .priv-cols { grid-template-columns: 1fr; }
+    .slide { min-height: auto; scroll-snap-align: none; padding-bottom: 72px; }
+  }
+  @media print {
+    @page { size: 13.333in 7.5in; margin: 0; }
+    html, body { width: 13.333in; background: transparent !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .progress-track, .nav-dots, .hud-bar, .notes-drawer { display: none !important; }
+    .slide {
+      width: 13.333in; height: 7.5in; min-height: 7.5in; max-height: 7.5in;
+      padding: 0.30in 0.48in 0.25in; overflow: hidden; break-after: page; page-break-after: always;
+    }
+    .slide:last-of-type { break-after: auto; page-break-after: auto; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<nav class="nav-dots" id="navDots" aria-label="Slide Navigation">
+  <button class="nav-dot active" data-slide="0" data-label="1 · Overview" aria-label="Slide 1"></button>
+  <button class="nav-dot" data-slide="1" data-label="2 · Problem & Economics" aria-label="Slide 2"></button>
+  <button class="nav-dot" data-slide="2" data-label="3 · How It Works" aria-label="Slide 3"></button>
+  <button class="nav-dot" data-slide="3" data-label="4 · Architecture & ZK" aria-label="Slide 4"></button>
+  <button class="nav-dot" data-slide="4" data-label="5 · Risk & Stress Test" aria-label="Slide 5"></button>
+  <button class="nav-dot" data-slide="5" data-label="6 · Market Edge & Users" aria-label="Slide 6"></button>
+</nav>
+
+<aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+  <div class="notes-hdr">
+    <span id="notesTitle">Speaker Notes · Slide 1 / 6</span>
+    <span>Press N or Esc to close</span>
+  </div>
+  <p class="notes-body" id="notesBody"></p>
+</aside>
+
+<div class="hud-bar" role="toolbar" aria-label="Presentation Controls">
+  <button class="hud-btn" id="prevBtn" title="Previous Slide (Left Arrow)">← Prev</button>
+  <span class="hud-counter" id="slideCounter">1 / 6</span>
+  <button class="hud-btn" id="nextBtn" title="Next Slide (Right Arrow / Space)">Next →</button>
+  <button class="hud-btn" id="notesBtn" title="Toggle Speaker Notes (N)">Notes (N)</button>
+  <button class="hud-btn" id="printBtn" title="Print / Save PDF">PDF</button>
+</div>
+
+<!-- SLIDE 1 -->
+<section class="slide slide--dark visible" data-index="0">
+  <div class="slide-inner">
+    <div class="s1-top reveal delay-1">
+      <span class="eyebrow">Zeixus Protocol · DeFi &amp; Real-World Assets</span>
+    </div>
+
+    <div class="s1-grid">
+      <div class="reveal delay-2">
+        <h1 class="s1-title">ZEIXUS RWA</h1>
+        <div class="s1-divider"></div>
+        <p class="s1-sub">
+          Turn <strong>Idle Gold &amp; Sovereign T-Bills</strong> into <strong>Self-Repaying, Spendable Credit</strong> — without selling your assets, managing seed phrases, or paying gas fees.
+        </p>
+        <div class="snap-list">
+          <div class="snap-row">
+            <strong>$113T+ Market Reach</strong>
+            <span>$13T+ physical gold &amp; $100T+ bonds accessible from $5</span>
+          </div>
+          <div class="snap-row em">
+            <strong>Verified Custody Cap</strong>
+            <span>Mints strictly capped &le; onchain ZK Proof-of-Reserve</span>
+          </div>
+          <div class="snap-row">
+            <strong>Zero-Key Gasless UX</strong>
+            <span>Passkey biometric signing on Arbitrum · $0 gas QR pay</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-bento reveal delay-3">
+        <div class="kpi-tile gold-top">
+          <div><div class="kpi-lbl">Fractional Entry</div><div class="kpi-val">$5+</div></div>
+          <p class="kpi-desc">Own slices of vaulted Gold ($85/g) &amp; T-Bills ($100/sh) backed 1:1 onchain.</p>
+        </div>
+        <div class="kpi-tile em-top">
+          <div><div class="kpi-lbl">Borrow Power</div><div class="kpi-val">65%–85%</div></div>
+          <p class="kpi-desc">Borrow USDC vs. holdings (+5% boost via a private 1s income proof).</p>
+        </div>
+        <div class="kpi-tile em-top">
+          <div><div class="kpi-lbl">Self-Repaying</div><div class="kpi-val">5.20% APY</div></div>
+          <p class="kpi-desc">Sovereign T-Bill yield automatically sweeps to shrink active loan debt.</p>
+        </div>
+        <div class="kpi-tile gold-top">
+          <div><div class="kpi-lbl">Zero-Key UX</div><div class="kpi-val">&lt;45s · $0</div></div>
+          <p class="kpi-desc">Sign up with email + fingerprint and pay via QR — no seeds or gas fees.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot">
+      <span>Zeixus RWA · Productive Gold &amp; Treasury Credit Without Giving Up Ownership</span>
+      <span>Slide 1 / 6</span>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide slide--light" data-index="1">
+  <div class="slide-inner">
+    <div class="hdr reveal delay-1">
+      <h2>The Problem: Idle Assets, Predatory APR &amp; Blind Audits</h2>
+      <span class="tag tag-gold">02 · THE PROBLEM</span>
+    </div>
+
+    <div class="s2-grid">
+      <div class="pain-stack reveal delay-2">
+        <div class="pain-card gold-l">
+          <div class="pain-top"><h3>1. Idle Gold &amp; Gated Treasury Yield</h3><span class="pain-stat" style="color:var(--gold-ink);">$13T+ &amp; $100T+</span></div>
+          <p>Over <strong>90% of retail gold earns 0% yield</strong>, while safe sovereign T-Bills (4%–7% APY) stay locked behind <strong>$1,000–$10,000+ minimums</strong> and brokerage hurdles.</p>
+          <p class="pain-gap">Gap: Savers cannot split or earn Treasury yield on $5–$100 slices.</p>
+        </div>
+        <div class="pain-card red-l">
+          <div class="pain-top"><h3>2. Predatory Credit &amp; Forced Sales</h3><span class="pain-stat" style="color:var(--crimson);">20%–36% APR</span></div>
+          <p>Pawnshops impose <strong>50%–65% LTV haircuts</strong> at punitive interest rates, forcing families and merchants to permanently liquidate appreciating gold for short-term cash.</p>
+          <p class="pain-gap">Gap: No low-cost credit line spendable via QR without selling assets.</p>
+        </div>
+        <div class="pain-card em-l">
+          <div class="pain-top"><h3>3. Why Legacy Crypto RWAs Miss Users</h3><span class="pain-stat" style="color:var(--emerald);">Zero Privacy</span></div>
+          <p>Existing platforms rely on <strong>blind monthly PDF audits</strong>, risky 12-word seed phrases, ETH gas fees, and public exposure of personal salary documents.</p>
+          <p class="pain-gap">Gap: Trust needs ZK Reserve Proofs; adoption needs zero-key UX.</p>
+        </div>
+      </div>
+
+      <div class="chart-card reveal delay-3">
+        <div>
+          <h3>Short-Term Borrowing Cost (Effective APR %)</h3>
+          <p class="chart-sub">Informal Credit vs. Zeixus Self-Repaying RWA Rate</p>
+        </div>
+
+        <svg viewBox="0 0 460 218" width="100%" aria-label="Effective Borrowing Cost Comparison">
+          <line x1="120" y1="16" x2="120" y2="180" stroke="#CBD5E1" stroke-width="1.5"/>
+          <line x1="200" y1="16" x2="200" y2="180" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+          <line x1="280" y1="16" x2="280" y2="180" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+          <line x1="360" y1="16" x2="360" y2="180" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+          <line x1="440" y1="16" x2="440" y2="180" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+
+          <text x="120" y="198" text-anchor="middle" font-size="11" fill="#64748B">0%</text>
+          <text x="200" y="198" text-anchor="middle" font-size="11" fill="#64748B">10%</text>
+          <text x="280" y="198" text-anchor="middle" font-size="11" fill="#64748B">20%</text>
+          <text x="360" y="198" text-anchor="middle" font-size="11" fill="#64748B">30%</text>
+          <text x="440" y="198" text-anchor="middle" font-size="11" fill="#64748B">40%</text>
+
+          <text x="110" y="42" text-anchor="end" font-size="12" font-weight="700" fill="#0F172A">Pawnshop Cap</text>
+          <rect x="120" y="24" width="288" height="25" rx="5" fill="#B91C1C"/>
+          <text x="415" y="41" font-size="12" font-weight="800" fill="#B91C1C">36.0%</text>
+
+          <text x="110" y="82" text-anchor="end" font-size="12" font-weight="700" fill="#0F172A">Informal Credit</text>
+          <rect x="120" y="64" width="192" height="25" rx="5" fill="#DC2626"/>
+          <text x="320" y="81" font-size="12" font-weight="800" fill="#DC2626">24.0%</text>
+
+          <text x="110" y="122" text-anchor="end" font-size="12" font-weight="700" fill="#0F172A">Zeixus Base Rate</text>
+          <rect x="120" y="104" width="38.4" height="25" rx="5" fill="#D49B2A"/>
+          <text x="166" y="121" font-size="12" font-weight="800" fill="#92400E">4.8%</text>
+
+          <text x="110" y="162" text-anchor="end" font-size="12" font-weight="700" fill="#065F46">Net w/ T-Bill*</text>
+          <rect x="120" y="144" width="12" height="25" rx="4" fill="#0E8A6D"/>
+          <text x="140" y="161" font-size="12" font-weight="800" fill="#065F46">0.0%* (Yield &gt; Interest)</text>
+        </svg>
+
+        <div class="impact-box">
+          <div class="impact-hdr">Annual Cash Impact ($300 Short-Term Borrow)</div>
+          <div class="impact-row"><span>Pawnshop (36% APR)</span><strong style="color:#FCA5A5;">-$108.00/yr cost · $0 asset yield</strong></div>
+          <div class="impact-row"><span>Zeixus (4.8% APR + $1k zBOND)</span><strong style="color:#34D399;">-$14.40 cost vs +$52 yield = +$37.60/yr</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span>Zeixus RWA</span><span>Slide 2 / 6</span></div>
+  </div>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide slide--light" data-index="2">
+  <div class="slide-inner">
+    <div class="hdr reveal delay-1">
+      <h2>How It Works: Signup to Checkout in Under 60 Seconds</h2>
+      <span class="tag tag-em">03 · HOW IT WORKS</span>
+    </div>
+
+    <div class="steps-4 reveal delay-2">
+      <div class="step-card b-top">
+        <div>
+          <span class="step-badge">1 · PASSKEY WALLET</span>
+          <h3>Sign Up w/ Fingerprint</h3>
+          <div class="kv-list">
+            <div class="kv"><small>Biometric Self-Custody</small><p>Enter email &amp; tap fingerprint or PIN (<strong>&lt;45s</strong>). Your browser creates a local encrypted signing key with <strong>zero seed phrases</strong>.</p></div>
+            <div class="kv"><small>Sponsored Gas Relay</small><p>Signed approvals route through an Arbitrum gasless relayer so you can fund &amp; transact with <strong>$0 gas tokens</strong>.</p></div>
+          </div>
+        </div>
+        <div class="step-foot"><strong>Result:</strong> Safe self-custody wallet ready for USDC &amp; RWA use in &lt;45s.</div>
+      </div>
+
+      <div class="step-card g-top">
+        <div>
+          <span class="step-badge">2 · FRACTIONAL RWA</span>
+          <h3>Buy $5+ Gold &amp; T-Bills</h3>
+          <div class="kv-list">
+            <div class="kv"><small>Fractional Asset Vault</small><p>Deposit <strong>$5+ USDC</strong> to mint vaulted Gold (<strong>zGOLD</strong>, $85/g) &amp; Sovereign T-Bills (<strong>zBOND</strong>, $100/sh at <strong>5.20% APY</strong>).</p></div>
+            <div class="kv"><small>Onchain Proof-of-Reserve</small><p>Smart contracts verify the custodian's ZK reserve proof before every mint, blocking supply above backed reserves.</p></div>
+          </div>
+        </div>
+        <div class="step-foot"><strong>Result:</strong> Own verified Gold &amp; T-Bills without $10k+ brokerage minimums.</div>
+      </div>
+
+      <div class="step-card e-top">
+        <div>
+          <span class="step-badge">3 · PRIVATE BOOST</span>
+          <h3>ZK Boost &amp; Auto-Repay</h3>
+          <div class="kv-list">
+            <div class="kv"><small>Private Credit Check (~1s)</small><p>Browser builds a local Groth16 proof unlocking <strong>+5% LTV</strong> (70% Gold / 85% Bond) without leaking salary files onchain.</p></div>
+            <div class="kv"><small>Automated Debt Sweep</small><p>Sovereign zBOND yield (<strong>5.20% APY</strong>) accrues continuously and sweeps straight into your active debt principal.</p></div>
+          </div>
+        </div>
+        <div class="step-foot"><strong>Result:</strong> Higher credit limit privately while bond yield repays debt.</div>
+      </div>
+
+      <div class="step-card o-top">
+        <div>
+          <span class="step-badge">4 · QR CHECKOUT</span>
+          <h3>Borrow &amp; Pay via QR</h3>
+          <div class="kv-list">
+            <div class="kv"><small>Atomic QR Checkout (~250ms)</small><p>Scan any merchant QR to lock collateral, borrow USDC (<strong>3% + 12%×U APR</strong>), &amp; settle payment in one $0-gas tap.</p></div>
+            <div class="kv"><small>Keep Appreciating Assets</small><p>Access instant spending power without selling your gold or bonds, backed by an immutable onchain payment receipt.</p></div>
+          </div>
+        </div>
+        <div class="step-foot"><strong>Result:</strong> Spend real-world asset credit while keeping long-term upside.</div>
+      </div>
+    </div>
+
+    <div class="ledger-bar reveal delay-3">
+      <div class="ledger-item"><small>Real Example · Pledged</small><strong style="color:var(--gold-bright);">$1,000 Gold + $1,000 T-Bills</strong></div>
+      <span class="ledger-arrow">→</span>
+      <div class="ledger-item"><small>ZK-Boosted Limit</small><strong>$1,550 Max Credit</strong></div>
+      <span class="ledger-arrow">→</span>
+      <div class="ledger-item"><small>Instant QR Spend</small><strong>$300 (~$14.40/yr Cost)</strong></div>
+      <span class="ledger-arrow">→</span>
+      <div class="ledger-item"><small>T-Bill Auto-Repay</small><strong style="color:var(--emerald-bright);">~$52/yr Pays Off Debt</strong></div>
+    </div>
+
+    <div class="slide-foot"><span>Zeixus RWA</span><span>Slide 3 / 6</span></div>
+  </div>
+</section>
+
+<!-- SLIDE 4 -->
+<section class="slide slide--light" data-index="3">
+  <div class="slide-inner">
+    <div class="hdr reveal delay-1">
+      <h2>Under the Hood: Architecture &amp; Privacy Boundary</h2>
+      <span class="tag tag-blue">04 · ARCHITECTURE</span>
+    </div>
+
+    <div class="pipe-5 reveal delay-2">
+      <div class="pipe-node" style="border-top:3px solid var(--blue-accent);">
+        <div><small>Layer 1 · Wallet</small><h4>Passkey Signer</h4><p>Encrypted biometric key; zero external auth dependency.</p></div>
+        <div class="pipe-chip">WebAuthn Local</div>
+      </div>
+      <div class="pipe-arr">→</div>
+      <div class="pipe-node" style="border-top:3px solid #4F46E5;">
+        <div><small>Layer 2 · Gasless</small><h4>Meta-Tx Relayer</h4><p>Checks EIP-712 signatures &amp; allowlist; pays gas cleanly.</p></div>
+        <div class="pipe-chip">ERC-2771 Relay</div>
+      </div>
+      <div class="pipe-arr">→</div>
+      <div class="pipe-node" style="border-top:3px solid var(--emerald);">
+        <div><small>Layer 3 · Privacy</small><h4>ZK Proof Verifier</h4><p>Validates EdDSA custody caps &amp; private credit boosts.</p></div>
+        <div class="pipe-chip">EdDSA + Poseidon</div>
+      </div>
+      <div class="pipe-arr">→</div>
+      <div class="pipe-node" style="border-top:3px solid var(--gold);">
+        <div><small>Layer 4 · Protocol</small><h4>Vault &amp; Credit Pool</h4><p>Holds zGOLD/zBOND, accrues 5.20% APY &amp; liquidations.</p></div>
+        <div class="pipe-chip">ERC-1155 Vault</div>
+      </div>
+      <div class="pipe-arr">→</div>
+      <div class="pipe-node" style="border-top:3px solid var(--obsidian);">
+        <div><small>Layer 5 · Checkout</small><h4>QR Pay &amp; Verify</h4><p>Instant merchant USDC transfer + verifiable public log.</p></div>
+        <div class="pipe-chip">Receipt Events</div>
+      </div>
+    </div>
+
+    <div class="s4-bot reveal delay-3">
+      <div class="card">
+        <div class="card-title">Zero-Knowledge Privacy Boundary (10 Public Signals)</div>
+        <div class="priv-cols">
+          <div class="priv-box hidden">
+            <h5 style="color:#991B1B;">Stays Private on Device</h5>
+            <ul>
+              <li>Raw salary &amp; monthly cashflow</li>
+              <li>Repayment &amp; default history</li>
+              <li>KYC / Personal ID metadata</li>
+              <li>Custodian vault audit PDFs</li>
+              <li>Passkey private signing secret</li>
+            </ul>
+          </div>
+          <div class="priv-box public">
+            <h5 style="color:#065F46;">Verified Onchain</h5>
+            <ul>
+              <li>Custody cap &ge; minted supply</li>
+              <li>+5% credit boost eligibility</li>
+              <li>Wallet-bound nullifier hash</li>
+              <li>&le; 1hr proof freshness check</li>
+              <li>Immutable payment receipt</li>
+            </ul>
+          </div>
+        </div>
+        <div class="guar-bar">Circuit Guarantee: Only cryptographic proofs leave browser — raw numbers stay private.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Why Blockchain + ZK Is Essential Here</div>
+        <div class="row-stack">
+          <div class="pill-card"><span><strong>Enforceable Reserve Caps:</strong> Smart contracts reject any unbacked gold or bond mint if total supply exceeds latest ZK reserve cap.</span></div>
+          <div class="pill-card em-b"><span><strong>Deterministic Yield &amp; Rates:</strong> 3% + 12%·U borrow curve &amp; 5.20% T-bill accrual settle cleanly (15% spread backs yield reserve).</span></div>
+          <div class="pill-card gold-b"><span><strong>Anti-Front-Running Lock:</strong> Borrower wallet address is constrained inside Circom, stopping anyone from stealing or replaying proofs.</span></div>
+          <div class="pill-card blue-b"><span><strong>Resilient Arbitrum L2 Stack:</strong> Multi-RPC failover transport paired with 8-decimal price feeds &amp; local browser WASM proving.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span>Zeixus RWA</span><span>Slide 4 / 6</span></div>
+  </div>
+</section>
+
+<!-- SLIDE 5 -->
+<section class="slide slide--light" data-index="4">
+  <div class="slide-inner">
+    <div class="hdr reveal delay-1">
+      <h2>Risk Rules, Solvency &amp; Stress Simulation</h2>
+      <span class="tag tag-gold">05 · RISK &amp; SECURITY</span>
+    </div>
+
+    <table class="data-tbl reveal delay-2">
+      <thead>
+        <tr>
+          <th>Protocol Component</th>
+          <th>Pricing / Rate</th>
+          <th>Base → ZK Limit</th>
+          <th>Liquidation Rules</th>
+          <th>Custody &amp; Yield Mechanics</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong style="color:var(--gold-ink);">zGOLD (Vaulted Gold)</strong></td>
+          <td><strong>$85.00 / gram</strong></td>
+          <td><strong>65% → 70% (+5%)</strong></td>
+          <td>78% Liq · 8% Bonus</td>
+          <td>Supply capped strictly &le; ZK Proof-of-Reserve</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--emerald-ink);">zBOND (Sovereign T-Bills)</strong></td>
+          <td><strong>$100.00 / sh</strong></td>
+          <td><strong>80% → 85% (+5%)</strong></td>
+          <td>88% Liq · 5% Bonus</td>
+          <td>Earns <strong>5.20% APY</strong> auto-swept directly to debt</td>
+        </tr>
+        <tr>
+          <td><strong>USDC Credit Pool</strong></td>
+          <td><strong>3% + 12% × U</strong></td>
+          <td>15% Yield Spread</td>
+          <td>50% Soft / 100% Deep</td>
+          <td>1e6 virtual share offset + 24h oracle staleness check</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="s4-bot reveal delay-3">
+      <div class="card" style="border-top:3px solid var(--obsidian);">
+        <div class="card-title">Protocol Security &amp; Solvency Guardrails</div>
+        <div class="row-stack">
+          <div class="pill-card"><span><strong>Reserve Integrity:</strong> Token minting rejects any transaction exceeding custodian's in-circuit EdDSA verified reserve cap.</span></div>
+          <div class="pill-card"><span><strong>Anti-Inflation &amp; 100% U Yield:</strong> 1e6 virtual LP share offset blocks inflation exploits; checkpointed rewards accrue smoothly at 100% U.</span></div>
+          <div class="pill-card"><span><strong>Oracle Staleness &amp; Debt Clamp:</strong> 24h freshness check guards feeds; underwater loans (HF &lt; 0.95) trigger full debt-clamped liquidation.</span></div>
+          <div class="pill-card"><span><strong>Strict Meta-Tx Allowlist:</strong> Relayer executes only approved signed protocol methods with EIP-712 expiry &amp; nonce protection.</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--emerald);">
+        <div class="card-title">Live Stress Scenario (-40% Gold Shock)</div>
+        <div class="row-stack">
+          <div class="pill-card em-b"><span><strong>Healthy Position ($1k Gold + $1k Bond · $300 Debt):</strong> Liq limit $1,660 → <strong>Health Factor 5.53 (Safe)</strong>; $52/yr T-Bill yield covers 3.6× annual interest ($14.40).</span></div>
+          <div class="pill-card red-b"><span><strong>-40% Gold Crash ($85/g → $51/g on $1,400 Debt):</strong> Pre-crash HF 1.19 drops to weighted limit $1,348 → <strong>HF 0.96 &lt; 1.00</strong> → triggers 50% liquidation (8% bonus) keeping LPs solvent.</span></div>
+          <div class="pill-card gold-b"><span><strong>Real-Time Currency Gauge:</strong> Transparent USD / INR conversion displays exact savings vs. 24%–36% informal lenders on every QR checkout.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span>Zeixus RWA</span><span>Slide 5 / 6</span></div>
+  </div>
+</section>
+
+<!-- SLIDE 6 -->
+<section class="slide slide--light" data-index="5">
+  <div class="slide-inner">
+    <div class="hdr reveal delay-1">
+      <h2>Why Zeixus Wins: Market Edge &amp; Adoption</h2>
+      <span class="tag tag-em">06 · MARKET EDGE</span>
+    </div>
+
+    <table class="data-tbl reveal delay-2">
+      <thead>
+        <tr>
+          <th>Capability</th>
+          <th class="zeixus-th">Zeixus RWA</th>
+          <th>Pawnshops / Informal</th>
+          <th>Institutional RWA Apps</th>
+          <th>Traditional Crypto Loans</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Minimum Entry</strong></td><td class="zeixus-col">$5+ Fractional</td><td>High / Physical Gold</td><td>$1,000–$100k+ &amp; KYC</td><td>Crypto Tokens Only</td></tr>
+        <tr><td><strong>Cost &amp; Asset Yield</strong></td><td class="zeixus-col">~4.8% APR + 5.2% Auto-Repay</td><td>20%–36% APR (0% Yield)</td><td>Yield Only (No QR Credit)</td><td>5%–12% APR (No RWA)</td></tr>
+        <tr><td><strong>Proof &amp; Privacy</strong></td><td class="zeixus-col">In-Browser ZK + Reserve Cap</td><td>Invasive Manual Appraisal</td><td>Blind Periodic PDF Audits</td><td>Public Wallet Tracking</td></tr>
+        <tr><td><strong>Risk &amp; Liquidation</strong></td><td class="zeixus-col">Tiered 78%–88% Soft Liq</td><td>Full Asset Seizure</td><td>Locked / T+2 Redemptions</td><td>Volatile Coin Crash Risk</td></tr>
+        <tr><td><strong>Checkout &amp; UX</strong></td><td class="zeixus-col">&lt;45s Passkey + $0 Gas QR</td><td>In-Person Paperwork</td><td>Brokerage Bank Wires</td><td>Seed Phrases &amp; Gas Fees</td></tr>
+      </tbody>
+    </table>
+
+    <div class="s4-bot reveal delay-3">
+      <div class="card" style="border-top:3px solid var(--gold);">
+        <div class="card-title">Target User Segments &amp; Quantified Impact</div>
+        <div class="row-stack">
+          <div class="pill-card gold-b"><span><strong>Everyday Savers:</strong> Earn 5.20% APY on $5+ T-Bills &amp; unlock 65%–70% gold liquidity without selling long-term holdings.</span></div>
+          <div class="pill-card gold-b"><span><strong>Freelancers &amp; Merchants:</strong> Pay bills via QR at ~4.8% APR ($14.40/yr per $300) vs 24%–36% ($72–$108/yr), saving ~$80–$94/yr.</span></div>
+          <div class="pill-card gold-b"><span><strong>Liquidity Providers:</strong> Earn organic 3%–15% lending APR backed by audited bullion &amp; T-Bills with automated shock liquidation.</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--emerald);">
+        <div class="card-title">Modular Architecture &amp; Team Zeixus</div>
+        <div class="row-stack">
+          <div class="pill-card em-b"><span><strong>Core Stack (Arbitrum L2):</strong> 7 modular smart contracts (Vault, CreditPool, Registry, Forwarder, Oracles, Verifier, USDC) + 1 unified ZK circuit.</span></div>
+          <div class="pill-card em-b"><span><strong>Protocol &amp; ZK Engineering (Lead 1):</strong> Reserve-capped vault minting, Synthetix yield checkpoints, shock liquidations &amp; Groth16 circuit.</span></div>
+          <div class="pill-card em-b"><span><strong>Wallet, Relayer &amp; UX (Lead 2):</strong> Biometric Passkey embedded wallet, EIP-712 gasless relay, multi-currency QR pay &amp; proof explorer.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-foot"><span>Zeixus RWA</span><span>Slide 6 / 6</span></div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const SPEAKER_NOTES = [
+      'Welcome to Zeixus RWA. Over $113 trillion in gold and sovereign bonds sits unreachable for everyday liquidity. Zeixus lets anyone start with $5, pledge fractional vaulted gold and T-bills without selling them, unlock up to 85% borrowing power privately using zero-knowledge proofs, and spend credit instantly via QR with zero gas while Treasury yield automatically pays down the loan.',
+      'Globally, over 90% of retail household gold earns zero yield while government T-bills require $1,000 to $10,000+ minimums. Pawnshops lend only 50–65% LTV at 20% to 36% APR—costing $108/year on a $300 borrow with zero return. Legacy RWA platforms demand static PDF audits and seed phrases. Zeixus cuts borrowing interest to $14.40/year while a $1,000 T-bill allocation earns $52/year—delivering +$37.60 net annual upside.',
+      'In under 60 seconds, a user signs up with email and fingerprint in <45s (zero seed phrases, $0 gas), buys $5+ of zGOLD ($85/g) and zBOND ($100/sh) gated by onchain Proof-of-Reserve, unlocks +5% LTV privately via a 1-second Groth16 proof, and pays any merchant QR in ~250ms while 5.20% APY T-bill yield pays down debt automatically.',
+      'Under the hood, five clean layers deliver self-custody without Web3 complexity: local WebAuthn Passkeys sign EIP-712 requests, ERC-2771 relays sponsor gas strictly for allowlisted methods, and a Circom Groth16 verifier checks EdDSA custody caps & income eligibility. Raw salary figures, defaults, KYC records, audit PDFs, and Passkey secrets never leave the browser.',
+      'Every asset tier and pool rule follows quantitative risk math: zGOLD up to 70% LTV (78% liq threshold), zBOND up to 85% LTV (88% threshold, 5.20% APY), and 3% + 12%*U borrow APR. Guardrails enforce 1e6 virtual shares, 24h oracle timeouts, and two-stage liquidations. In a -40% gold price crash against a $1,400 borrow, Health Factor drops from 1.19 to 0.96—triggering a clean 50% partial liquidation that protects pool solvency.',
+      'Across all five capability benchmarks, Zeixus closes the gap between pawnshops, high-minimum institutional RWA platforms, and crypto-only lending. Everyday savers keep gold upside, freelancers & merchants save $80–$94/yr per $300 borrow cycle, and liquidity providers earn real RWA-backed yield across our 7 smart contracts and unified ZK circuit.'
+    ];
+
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dots = Array.from(document.querySelectorAll('.nav-dot'));
+    const progressFill = document.getElementById('progressFill');
+    const counter = document.getElementById('slideCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const notesBtn = document.getElementById('notesBtn');
+    const printBtn = document.getElementById('printBtn');
+    const notesDrawer = document.getElementById('notesDrawer');
+    const notesTitle = document.getElementById('notesTitle');
+    const notesBody = document.getElementById('notesBody');
+
+    let currentIdx = 0;
+
+    function updateUI(idx) {
+      currentIdx = Math.max(0, Math.min(slides.length - 1, idx));
+      dots.forEach((d, i) => d.classList.toggle('active', i === currentIdx));
+      progressFill.style.width = (((currentIdx + 1) / slides.length) * 100).toFixed(2) + '%';
+      counter.textContent = (currentIdx + 1) + ' / ' + slides.length;
+      notesTitle.textContent = 'Speaker Notes · Slide ' + (currentIdx + 1) + ' / ' + slides.length;
+      notesBody.textContent = SPEAKER_NOTES[currentIdx];
+    }
+
+    function goToSlide(idx) {
+      const target = Math.max(0, Math.min(slides.length - 1, idx));
+      slides[target].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      updateUI(target);
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+          entry.target.classList.add('visible');
+          const idx = Number(entry.target.getAttribute('data-index') || 0);
+          updateUI(idx);
+        }
+      });
+    }, { threshold: [0.45] });
+
+    slides.forEach((s) => observer.observe(s));
+
+    dots.forEach((d) => d.addEventListener('click', () => goToSlide(Number(d.getAttribute('data-slide')))));
+    prevBtn.addEventListener('click', () => goToSlide(currentIdx - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentIdx + 1));
+
+    function toggleNotes(forceState) {
+      const isOpen = typeof forceState === 'boolean' ? forceState : !notesDrawer.classList.contains('open');
+      notesDrawer.classList.toggle('open', isOpen);
+      notesBtn.classList.toggle('active', isOpen);
+    }
+    notesBtn.addEventListener('click', () => toggleNotes());
+    printBtn.addEventListener('click', () => { toggleNotes(false); window.print(); });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault(); goToSlide(currentIdx + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault(); goToSlide(currentIdx - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault(); goToSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault(); goToSlide(slides.length - 1);
+      } else if (e.key === 'n' || e.key === 'N') {
+        toggleNotes();
+      } else if (e.key === 'Escape') {
+        toggleNotes(false);
+      }
+    });
+
+    let touchStartY = 0;
+    document.addEventListener('touchstart', (e) => { touchStartY = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const deltaY = touchStartY - e.changedTouches[0].clientY;
+      if (Math.abs(deltaY) > 55) goToSlide(deltaY > 0 ? currentIdx + 1 : currentIdx - 1);
+    }, { passive: true });
+
+    updateUI(0);
+  })();
+</script>
+</body>
+</html>
